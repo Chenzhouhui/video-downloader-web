@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>轻影解析 · 抖音 & B站视频解析下载</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">轻影解析</h1>
+          <p class="brand-sub">抖音无水印 · B站高清 · 音画无损合并</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="biliAuthBtn" class="auth-pill" type="button" title="登录 B 站账号可解锁 1080P / 4K 超清画质">
+          <span class="auth-dot" id="biliAuthDot"></span>
+          <span id="biliAuthLabel">B站未登录 · 最高720P</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- 输入解析区 -->
+    <section class="card parser-card">
+      <div class="parser-header">
+        <div class="parser-title-wrap">
+          <h2>粘贴分享链接或口令</h2>
+          <span id="detectedBadge" class="platform-badge neutral">自动识别抖音 / B站</span>
+        </div>
+        <div class="input-tools">
+          <button id="pasteBtn" class="btn btn-ghost btn-sm" type="button">读取剪贴板</button>
+          <button id="clearBtn" class="btn btn-ghost btn-sm" type="button">清空</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <textarea
+          id="linkInput"
+          rows="2"
+          placeholder="在此粘贴抖音分享文案（如：7.46 复制打开抖音... https://v.douyin.com/...）或 B站链接 / BV号（如：https://www.bilibili.com/video/BV...、https://b23.tv/...）"
+          spellcheck="false"
+        ></textarea>
+        <button id="parseBtn" class="btn btn-primary btn-parse" type="button">
+          <span class="btn-spinner" id="parseSpinner" hidden></span>
+          <span id="parseBtnText">立即解析</span>
+        </button>
+      </div>
+
+      <div class="examples-row">
+        <span class="examples-label">示例尝试：</span>
+        <button class="example-chip" type="button" data-sample="https://www.douyin.com/video/7424432820954598707">抖音视频示例</button>
+        <button class="example-chip" type="button" data-sample="https://www.bilibili.com/video/BV1GJ411x7h7">B站视频示例 (BV)</button>
+      </div>
+
+      <div id="errorBanner" class="error-banner" hidden>
+        <span id="errorText"></span>
+        <button id="errorCloseBtn" class="error-close" type="button" aria-label="关闭提示">×</button>
+      </div>
+    </section>
+
+    <!-- 解析结果展示区 -->
+    <section id="resultSection" class="card result-card" hidden>
+      <div class="result-meta">
+        <div class="cover-wrap">
+          <img id="resCover" src="" alt="视频封面" />
+          <span id="resDuration" class="duration-tag" hidden>00:00</span>
+        </div>
+        <div class="meta-info">
+          <div class="meta-badges">
+            <span id="resSourceBadge" class="platform-badge">平台</span>
+            <span id="resFeatureBadge" class="feature-badge">无水印</span>
+          </div>
+          <h2 id="resTitle" class="res-title">视频标题</h2>
+          <div class="author-row">
+            <img id="resAvatar" class="author-avatar" src="" alt="" hidden />
+            <span id="resAuthor" class="author-name"></span>
+            <a id="resPageLink" class="orig-link" href="#" target="_blank" rel="noopener noreferrer">查看原链接 ↗</a>
+          </div>
+          <p id="resNote" class="res-note" hidden></p>
+          <div class="quick-actions" id="quickActions"></div>
+        </div>
+      </div>
+
+      <!-- B站多P选集 -->
+      <div id="pagesSection" class="pages-section" hidden>
+        <div class="section-subtitle">分集选集（点击切换解析）</div>
+        <div id="pagesList" class="pages-list"></div>
+      </div>
+
+      <!-- 视频在线预览 -->
+      <div id="previewSection" class="preview-section" hidden>
+        <div class="section-subtitle">
+          <span>在线预览</span>
+          <span id="previewQualityHint" class="hint-text"></span>
+        </div>
+        <div class="video-box">
+          <video id="videoPlayer" controls preload="metadata" playsinline></video>
+        </div>
+      </div>
+
+      <!-- 抖音图文画廊 -->
+      <div id="gallerySection" class="gallery-section" hidden>
+        <div class="gallery-header">
+          <div class="section-subtitle" style="margin-bottom: 0;">无水印原图集</div>
+          <button id="downloadAllImagesBtn" class="btn btn-secondary btn-sm" type="button">逐张下载全部图片</button>
+        </div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </div>
+
+      <!-- 清晰度与下载列表 -->
+      <div id="variantsSection" class="variants-section" hidden>
+        <div class="section-subtitle">清晰度与下载</div>
+        <div id="variantsList" class="variants-list"></div>
+      </div>
+
+      <!-- 独立音频 / BGM -->
+      <div id="audioSection" class="audio-section" hidden>
+        <div class="section-subtitle">独立音频 / 背景音乐</div>
+        <div id="audioRow" class="variant-item"></div>
+      </div>
+    </section>
+
+    <!-- 合并与下载任务区 -->
+    <section id="jobsSection" class="card jobs-card" hidden>
+      <div class="section-header-row">
+        <h3 class="section-title">音画合并与下载任务</h3>
+        <span class="hint-text">由本地 FFmpeg 无损混流为 MP4</span>
+      </div>
+      <div id="jobsList" class="jobs-list"></div>
+    </section>
+
+    <!-- 最近解析历史 -->
+    <section id="historySection" class="card history-card" hidden>
+      <div class="section-header-row">
+        <h3 class="section-title">最近解析记录</h3>
+        <button id="clearHistoryBtn" class="btn btn-ghost btn-sm" type="button">清空记录</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </main>
+
+  <!-- B 站登录模态框 -->
+  <div id="authModal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="modal-header">
+        <h3 id="authModalTitle">B 站账号登录（解锁 1080P / 4K 超清）</h3>
+        <button id="authModalClose" class="icon-btn" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <div id="authLoggedInBox" class="auth-logged-in" hidden>
+        <div class="auth-user-card">
+          <div>
+            <div class="auth-user-name" id="modalUserName">已登录用户</div>
+            <div class="auth-user-meta" id="modalUserMeta">已解锁高画质解析</div>
+            <div class="auth-refresh-meta" id="modalRefreshStatus"></div>
+          </div>
+          <div class="auth-card-actions">
+            <button id="checkRefreshBtn" class="btn btn-secondary btn-sm" type="button">检测续期状态</button>
+            <button id="logoutBtn" class="btn btn-danger btn-sm" type="button">退出登录</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="authLoginTabs">
+        <div class="tabs-bar">
+          <button class="tab-btn active" type="button" data-tab="qr">哔哩哔哩 APP 扫码登录</button>
+          <button class="tab-btn" type="button" data-tab="cookie">手动粘贴 Cookie</button>
+        </div>
+
+        <div id="tabQr" class="tab-pane active">
+          <div class="qr-wrap">
+            <div id="qrBox" class="qr-box">正在生成二维码...</div>
+            <p id="qrStatusText" class="qr-status">请打开哔哩哔哩手机端扫一扫</p>
+            <p class="qr-hint">扫码登录一次即可保存续期凭证，服务将在后台自动检测并无感续期 Cookie</p>
+            <button id="refreshQrBtn" class="btn btn-ghost btn-sm" type="button">刷新二维码</button>
+          </div>
+        </div>
+
+        <div id="tabCookie" class="tab-pane" hidden>
+          <p class="cookie-help">
+            在浏览器登录 bilibili.com 后，按 F12 打开开发者工具 → Network/网络 → 任选请求复制请求头中的 <code>Cookie</code>（至少包含 <code>SESSDATA=...</code>）：
+          </p>
+          <textarea id="cookieInput" rows="3" placeholder="SESSDATA=xxxx; bili_jct=xxxx; DedeUserID=xxxx"></textarea>
+          <label class="cookie-sub-label" for="refreshTokenInput">可选续期凭证（浏览器控制台运行 <code>localStorage.ac_time_value</code> 获取）：</label>
+          <input id="refreshTokenInput" class="text-input" type="text" placeholder="可选填入 localStorage.ac_time_value 以开启自动续期" autocomplete="off" />
+          <div class="modal-footer">
+            <button id="saveCookieBtn" class="btn btn-primary btn-sm" type="button">验证并保存 Cookie</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

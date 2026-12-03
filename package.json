@@ -1,0 +1,35 @@
+{
+  "name": "video-downloader-web",
+  "version": "1.0.0",
+  "description": "轻影解析 · 本地全栈抖音无水印（4K/图文实况）与 B 站高清（WBI签名/扫码自动续期/FFmpeg无损混流）视频解析下载网页",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "douyin",
+    "bilibili",
+    "video-downloader",
+    "no-watermark",
+    "wbi",
+    "ffmpeg",
+    "nodejs"
+  ],
+  "author": "Chenzhouhui",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Chenzhouhui/video-downloader-web.git"
+  },
+  "homepage": "https://github.com/Chenzhouhui/video-downloader-web#readme",
+  "bugs": {
+    "url": "https://github.com/Chenzhouhui/video-downloader-web/issues"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
